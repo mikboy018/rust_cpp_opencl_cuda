@@ -10,7 +10,14 @@ extern "C" __global__ void addVal(float * array, float val, size_t N){
     }
 }
 
-void launchKernel(uint loopCount, size_t dim){
+void launchOpenCLKernel(uint loopCount, size_t dim){
+    printf("***************************************\n");
+    printf("CUDA Kernel [from C++] %u iterations, %lu array size.\n",loopCount,dim);
+    printf("TODO\n");
+    printf("***************************************\n");
+}
+
+void launchCUDAKernel(uint loopCount, size_t dim){
     printf("***************************************\n");
     printf("CUDA Kernel [from C++] %u iterations, %lu array size.\n",loopCount,dim);
     float * h_array, * d_array;
@@ -41,8 +48,10 @@ void launchKernel(uint loopCount, size_t dim){
 int main(int argc, char * argv[]){
 
     size_t dim = 1<<30;
-    printf("Testing dim %lu\n",dim);
-    launchKernel(1,dim);
-    launchKernel(100,dim);
-    launchKernel(1000,dim);    
+    launchOpenCLKernel(1,dim);
+    launchCUDAKernel(1,dim);
+    launchOpenCLKernel(100,dim);
+    launchCUDAKernel(100,dim);
+    launchOpenCLKernel(1000,dim);
+    launchCUDAKernel(1000,dim);    
 }
