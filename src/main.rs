@@ -1,9 +1,8 @@
 extern crate ocl;
-extern crate quanta;
 use cudarc::driver::{CudaDevice, DriverError, LaunchAsync, LaunchConfig};
 use cudarc::nvrtc::compile_ptx;
 use ocl::ProQue;
-use quanta::Clock;
+use std::time::Instant;
 
 const OCL_SRC: &str = r#"
 __kernel void add(__global float* buffer, float scalar) {
@@ -22,7 +21,7 @@ extern \"C\" __global__ void addVal(float * array, float val, size_t N) {
 }
 ";
 
-fn trivial_ocl(loop_count: u32, dim: usize) -> ocl::Result<()> {
+fn trivial_ocl(loop_count: u128, dim: usize) -> ocl::Result<()> {
     println!("***************************************");
     println!("OpenCL Kernel {} iterations, {} array size:",loop_count,dim);
    
@@ -38,26 +37,25 @@ fn trivial_ocl(loop_count: u32, dim: usize) -> ocl::Result<()> {
         .arg(12345.0f32)
         .build()?;
     
-    let clock = Clock::new();
     println!("\tBegin");
-    let start = clock.now();
-    let mut i = 0u32;
+    let now = Instant::now();
+    let mut i = 0u128;
     while i < loop_count{
         unsafe { kernel.enq()?; }  
         i += 1;
     }
-    let stop = clock.now();
+    println!("\tEnd");
     let mut vec = vec![0.0f32; buffer.len()];
     buffer.read(&mut vec).enq()?;
     
-
-    println!("\tEnd\nThe value at index [{}] is now '{}'!", dim-1, vec[dim-1]);
-    println!("Total Runtime: {:?}, Average Runtime: {:?}",stop.duration_since(start),stop.duration_since(start)/loop_count);
+    let elapsed = now.elapsed().as_nanos();
+    println!("The value at index [{}] is now '{}'!", dim-1, vec[dim-1]);
+    println!("Total Runtime: {:?}, Average Runtime: {:?}",elapsed,elapsed/loop_count);
     println!("***************************************");
     Ok(())
 }
 
-fn trivial_cuda(loop_count: u32, dim: usize) -> Result<(), DriverError>{
+fn trivial_cuda(loop_count: u128, dim: usize) -> Result<(), DriverError>{
     println!("***************************************");
     println!("CUDA Kernel {} iterations, {} array size:",loop_count,dim);
     
@@ -76,21 +74,19 @@ fn trivial_cuda(loop_count: u32, dim: usize) -> Result<(), DriverError>{
         grid_dim: ((dim/512) as u32,1,1),
         shared_mem_bytes: 0,
     };
-    
-    let clock = Clock::new();
-
-    let start = clock.now();
     println!("\tBegin");
+    let now = Instant::now();
     let mut i = 0;
     while i < loop_count{
         unsafe { f.clone().launch(cfg, (&mut a_dev, 12345.0f32, dim)) }?;
         i += 1;
     }
-    let stop = clock.now();
+    let _ = dev.synchronize();
+    println!("\tEnd");
     dev.dtoh_sync_copy_into(&a_dev, &mut a_host)?;
-    
-    println!("\tEnd\nThe value at index [{}] is now '{}'!", dim-1, a_host[dim-1]);
-    println!("Total Runtime: {:?}, Average Runtime: {:?}",stop.duration_since(start),stop.duration_since(start)/loop_count);
+    let elapsed = now.elapsed().as_nanos();
+    println!("The value at index [{}] is now '{}'!", dim-1, a_host[dim-1]);
+    println!("Total Runtime: {:?}, Average Runtime: {:?}",elapsed,elapsed/loop_count);
     println!("***************************************");
     Ok(())
 }

@@ -15,20 +15,22 @@ void launchKernel(uint loopCount, size_t dim){
     h_array = (float*)malloc(sizeof(float)*dim);
     cudaMalloc(&d_array,sizeof(float)*dim);
     cudaDeviceSynchronize();
-
-    auto start = std::chrono::high_resolution_clock::now();
+    printf("\tBegin\n");
+    auto start = std::chrono::system_clock::now();
 
     for(uint i = 0; i < loopCount; ++i){
         addVal<<<int(dim/512),512>>>(d_array,12345.0f,dim);
-        cudaDeviceSynchronize();
     }
+    cudaDeviceSynchronize();
 
-    auto stop = std::chrono::high_resolution_clock::now();
-    auto tm_duration = std::chrono::duration_cast<std::chrono::microseconds>(stop - start).count();
+    printf("\tEnd\n");
+    
     cudaMemcpy(h_array,d_array,sizeof(float)*dim,cudaMemcpyDeviceToHost);
     cudaDeviceSynchronize();
+    auto stop = std::chrono::system_clock::now();
+    auto tm_duration = std::chrono::duration_cast<std::chrono::nanoseconds>(stop - start).count();
     cudaFree(d_array);
-    printf("\tEnd\nThe value at index [%lu] is now %f !\n",dim-1,h_array[dim-1]);
+    printf("The value at index [%lu] is now %f !\n",dim-1,h_array[dim-1]);
     printf("Total Runtime %lu, Average Runtime %lu\n",tm_duration,tm_duration/loopCount);
     free(h_array);
 }
