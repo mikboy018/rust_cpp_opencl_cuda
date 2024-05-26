@@ -8,3 +8,11 @@ cpp:
 
 clean:
 	cargo clean; rm cuda_cpp
+
+test: test_rust test_cpp
+
+test_rust: rust
+	./target/release/oclcudarc
+
+test_cpp: cpp
+	./cuda_cpp

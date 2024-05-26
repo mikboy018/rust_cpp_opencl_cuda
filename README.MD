@@ -7,5 +7,5 @@ The intention of this is to hold a few simplistic test cases, starting with sing
 ## Build/Run Instructions
 
 ```
-cargo build --release; ./target/release/oclcudarc
+make test
 ```

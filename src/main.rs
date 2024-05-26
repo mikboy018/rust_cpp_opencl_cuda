@@ -46,9 +46,10 @@ fn trivial_ocl(loop_count: u32, dim: usize) -> ocl::Result<()> {
         unsafe { kernel.enq()?; }  
         i += 1;
     }
+    let stop = clock.now();
     let mut vec = vec![0.0f32; buffer.len()];
     buffer.read(&mut vec).enq()?;
-    let stop = clock.now();
+    
 
     println!("\tEnd\nThe value at index [{}] is now '{}'!", dim-1, vec[dim-1]);
     println!("Total Runtime: {:?}, Average Runtime: {:?}",stop.duration_since(start),stop.duration_since(start)/loop_count);
@@ -85,9 +86,9 @@ fn trivial_cuda(loop_count: u32, dim: usize) -> Result<(), DriverError>{
         unsafe { f.clone().launch(cfg, (&mut a_dev, 12345.0f32, dim)) }?;
         i += 1;
     }
-
-    dev.dtoh_sync_copy_into(&a_dev, &mut a_host)?;
     let stop = clock.now();
+    dev.dtoh_sync_copy_into(&a_dev, &mut a_host)?;
+    
     println!("\tEnd\nThe value at index [{}] is now '{}'!", dim-1, a_host[dim-1]);
     println!("Total Runtime: {:?}, Average Runtime: {:?}",stop.duration_since(start),stop.duration_since(start)/loop_count);
     println!("***************************************");
