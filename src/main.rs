@@ -22,7 +22,7 @@ extern \"C\" __global__ void addVal(float * array, float val, size_t N) {
 ";
 
 fn trivial_ocl(loop_count: u128, dim: usize) -> ocl::Result<()> {
-    println!("***************************************");
+    println!("******************************************************************************");
     println!("OpenCL Kernel [from Rust] {} iterations, {} array size",loop_count,dim);
    
     let pro_que = ProQue::builder()
@@ -51,12 +51,12 @@ fn trivial_ocl(loop_count: u128, dim: usize) -> ocl::Result<()> {
     let elapsed = now.elapsed().as_nanos();
     println!("The value at index [{}] is now '{}'!", dim-1, vec[dim-1]);
     println!("Total Runtime: {:?}, Average Runtime: {:?}",elapsed,elapsed/loop_count);
-    println!("***************************************");
+    println!("******************************************************************************");
     Ok(())
 }
 
 fn trivial_cuda(loop_count: u128, dim: usize) -> Result<(), DriverError>{
-    println!("***************************************");
+    println!("******************************************************************************");
     println!("CUDA Kernel [from Rust] {} iterations, {} array size",loop_count,dim);
     
     let ptx = compile_ptx(PTX_SRC).unwrap();
@@ -87,7 +87,7 @@ fn trivial_cuda(loop_count: u128, dim: usize) -> Result<(), DriverError>{
     let elapsed = now.elapsed().as_nanos();
     println!("The value at index [{}] is now '{}'!", dim-1, a_host[dim-1]);
     println!("Total Runtime: {:?}, Average Runtime: {:?}",elapsed,elapsed/loop_count);
-    println!("***************************************");
+    println!("******************************************************************************");
     Ok(())
 }
 

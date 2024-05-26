@@ -20,7 +20,7 @@ std::string OCL_KERNEL = ""
 "}";
 
 void launchOpenCLKernel(uint loopCount, size_t dim){
-    printf("***************************************\n");
+    printf("******************************************************************************\n");
     printf("OpenCL Kernel [from C++] %u iterations, %lu array size.\n",loopCount,dim);
     // get all platforms (drivers), e.g. NVIDIA
     std::vector<cl::Platform> all_platforms;
@@ -96,11 +96,11 @@ void launchOpenCLKernel(uint loopCount, size_t dim){
     printf("\tEnd\n");
     printf("The value at index [%lu] is now %f !\n",dim-1,h_A[dim-1]);
     printf("Total Runtime %lu, Average Runtime %lu\n",tm_duration,tm_duration/loopCount);
-    printf("***************************************\n");
+    printf("******************************************************************************\n");
 }
 
 void launchCUDAKernel(uint loopCount, size_t dim){
-    printf("***************************************\n");
+    printf("******************************************************************************\n");
     printf("CUDA Kernel [from C++] %u iterations, %lu array size.\n",loopCount,dim);
     float * h_array, * d_array;
     h_array = (float*)malloc(sizeof(float)*dim);
@@ -125,7 +125,7 @@ void launchCUDAKernel(uint loopCount, size_t dim){
     printf("The value at index [%lu] is now %f !\n",dim-1,h_array[dim-1]);
     printf("Total Runtime %lu, Average Runtime %lu\n",tm_duration,tm_duration/loopCount);
     free(h_array);
-    printf("***************************************\n");
+    printf("******************************************************************************\n");
 }
 
 int main(int argc, char * argv[]){
