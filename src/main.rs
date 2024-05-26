@@ -5,6 +5,12 @@ use cudarc::nvrtc::compile_ptx;
 use ocl::ProQue;
 use quanta::Clock;
 
+const OCL_SRC: &str = r#"
+__kernel void add(__global float* buffer, float scalar) {
+    buffer[get_global_id(0)] += scalar;
+}
+"#;
+
 const PTX_SRC: &str = "
 extern \"C\" __global__ void addVal(float * array, float val, size_t N) {
     int x = threadIdx.x + blockIdx.x * blockDim.x;
@@ -19,15 +25,9 @@ extern \"C\" __global__ void addVal(float * array, float val, size_t N) {
 fn trivial_ocl(loop_count: u32, dim: usize) -> ocl::Result<()> {
     println!("***************************************");
     println!("OpenCL Kernel {} iterations, {} array size:",loop_count,dim);
-    
-    let src = r#"
-        __kernel void add(__global float* buffer, float scalar) {
-            buffer[get_global_id(0)] += scalar;
-        }
-    "#;
    
     let pro_que = ProQue::builder()
-        .src(src)
+        .src(OCL_SRC)
         .dims(dim)
         .build()?;
 
