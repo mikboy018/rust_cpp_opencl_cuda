@@ -21,7 +21,7 @@ std::string OCL_KERNEL = ""
 
 void launchOpenCLKernel(uint loopCount, size_t dim){
     printf("***************************************\n");
-    printf("CUDA Kernel [from C++] %u iterations, %lu array size.\n",loopCount,dim);
+    printf("OpenCL Kernel [from C++] %u iterations, %lu array size.\n",loopCount,dim);
     // get all platforms (drivers), e.g. NVIDIA
     std::vector<cl::Platform> all_platforms;
     cl::Platform::get(&all_platforms);
@@ -31,7 +31,7 @@ void launchOpenCLKernel(uint loopCount, size_t dim){
         exit(1);
     }
     cl::Platform default_platform=all_platforms[0];
-    std::cout << "Using platform: "<<default_platform.getInfo<CL_PLATFORM_NAME>()<<"\n";
+    //std::cout << "Using platform: "<<default_platform.getInfo<CL_PLATFORM_NAME>()<<"\n";
 
     // get default device (CPUs, GPUs) of the default platform
     std::vector<cl::Device> all_devices;
@@ -43,7 +43,7 @@ void launchOpenCLKernel(uint loopCount, size_t dim){
 
     // use device[1] because that's a GPU; device[0] is the CPU
     cl::Device default_device=all_devices[0];
-    std::cout<< "Using device: "<<default_device.getInfo<CL_DEVICE_NAME>()<<"\n";
+    //std::cout<< "Using device: "<<default_device.getInfo<CL_DEVICE_NAME>()<<"\n";
 
     // a context is like a "runtime link" to the device and platform;
     // i.e. communication is possible
@@ -59,36 +59,43 @@ void launchOpenCLKernel(uint loopCount, size_t dim){
         std::cout << "Error building: " << program.getBuildInfo<CL_PROGRAM_BUILD_LOG>(default_device) << std::endl;
         exit(1);
     }
-    printf("making buffers\n");
+    
     // create buffers on device (allocate space on GPU)
     cl::Buffer buffer_A(context, CL_MEM_READ_WRITE, sizeof(float) * dim);
-    printf("clear array\n");
+    
     // create things on here (CPU)
     float * A = (float*)malloc(sizeof(float)*dim);
     for (size_t i=0; i<dim; i++) {
         A[i] = 0.0f;
     }
-    printf("create queue\n");
+    
     // create a queue (a queue of commands that the GPU will execute)
     cl::CommandQueue queue(context, default_device);
 
     // push write commands to queue
     queue.enqueueWriteBuffer(buffer_A, CL_TRUE, 0, sizeof(int)*dim, A);
-    printf("launch kernel\n");
+    //printf("launch kernel\n");
     // RUN ZE KERNEL
     // https://stackoverflow.com/questions/23992369/what-should-i-use-instead-of-clkernelfunctor
     //cl::KernelFunctor simple_add(cl::Kernel(program, "add"), queue, cl::NullRange);
     cl::Kernel simple_add(program, "add");
     simple_add.setArg(0, buffer_A);
     simple_add.setArg(1, 12345.0f);
-    printf("enqueue\n");
-    queue.enqueueNDRangeKernel(simple_add,0,dim,512);
-    queue.finish();
-    printf("begin copy to host\n");
+    printf("\tBegin\n");
+    auto start = std::chrono::system_clock::now();
+    for(uint i = 0; i < loopCount; ++i){
+        queue.enqueueNDRangeKernel(simple_add,0,dim,512);
+        queue.flush();
+    }
+  
     float * h_A = (float*)malloc(sizeof(float)*dim);
     // read result from GPU to here
     queue.enqueueReadBuffer(buffer_A, CL_TRUE, 0, sizeof(int)*dim, h_A);
+    auto stop = std::chrono::system_clock::now();
+    auto tm_duration = std::chrono::duration_cast<std::chrono::nanoseconds>(stop - start).count();
+    printf("\tEnd\n");
     printf("The value at index [%lu] is now %f !\n",dim-1,h_A[dim-1]);
+    printf("Total Runtime %lu, Average Runtime %lu\n",tm_duration,tm_duration/loopCount);
     printf("***************************************\n");
 }
 
@@ -107,13 +114,14 @@ void launchCUDAKernel(uint loopCount, size_t dim){
     }
     cudaDeviceSynchronize();
 
-    printf("\tEnd\n");
+    
     
     cudaMemcpy(h_array,d_array,sizeof(float)*dim,cudaMemcpyDeviceToHost);
     cudaDeviceSynchronize();
     auto stop = std::chrono::system_clock::now();
     auto tm_duration = std::chrono::duration_cast<std::chrono::nanoseconds>(stop - start).count();
     cudaFree(d_array);
+    printf("\tEnd\n");
     printf("The value at index [%lu] is now %f !\n",dim-1,h_array[dim-1]);
     printf("Total Runtime %lu, Average Runtime %lu\n",tm_duration,tm_duration/loopCount);
     free(h_array);
@@ -122,7 +130,7 @@ void launchCUDAKernel(uint loopCount, size_t dim){
 
 int main(int argc, char * argv[]){
 
-    size_t dim = 1<<30;
+    size_t dim = 1<<24;
     launchOpenCLKernel(1,dim);
     launchCUDAKernel(1,dim);
     launchOpenCLKernel(100,dim);

@@ -92,10 +92,11 @@ fn trivial_cuda(loop_count: u128, dim: usize) -> Result<(), DriverError>{
 }
 
 fn main(){
-    let _ = trivial_ocl(1, 1<<30);
-    let _ = trivial_cuda(1, 1<<30);
-    let _ = trivial_ocl(100, 1<<30);
-    let _ = trivial_cuda(100, 1<<30);
-    let _ = trivial_ocl(1000, 1<<30);
-    let _ = trivial_cuda(1000, 1<<30);
+    let dim = 1<<24;
+    let _ = trivial_ocl(1, dim);
+    let _ = trivial_cuda(1, dim);
+    let _ = trivial_ocl(100, dim);
+    let _ = trivial_cuda(100, dim);
+    let _ = trivial_ocl(1000, dim);
+    let _ = trivial_cuda(1000, dim);
 }
