@@ -1,7 +1,7 @@
 #include <stdio.h>
 #include <chrono>
 
-__global__ void addVal(float * array, float val, size_t N){
+extern "C" __global__ void addVal(float * array, float val, size_t N){
     int x = threadIdx.x + blockIdx.x * blockDim.x;
     int stride = gridDim.x * blockDim.x;
 
@@ -11,6 +11,8 @@ __global__ void addVal(float * array, float val, size_t N){
 }
 
 void launchKernel(uint loopCount, size_t dim){
+    printf("***************************************\n");
+    printf("CUDA Kernel [from C++] %u iterations, %lu array size.\n",loopCount,dim);
     float * h_array, * d_array;
     h_array = (float*)malloc(sizeof(float)*dim);
     cudaMalloc(&d_array,sizeof(float)*dim);
@@ -33,6 +35,7 @@ void launchKernel(uint loopCount, size_t dim){
     printf("The value at index [%lu] is now %f !\n",dim-1,h_array[dim-1]);
     printf("Total Runtime %lu, Average Runtime %lu\n",tm_duration,tm_duration/loopCount);
     free(h_array);
+    printf("***************************************\n");
 }
 
 int main(int argc, char * argv[]){

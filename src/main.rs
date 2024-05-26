@@ -23,7 +23,7 @@ extern \"C\" __global__ void addVal(float * array, float val, size_t N) {
 
 fn trivial_ocl(loop_count: u128, dim: usize) -> ocl::Result<()> {
     println!("***************************************");
-    println!("OpenCL Kernel {} iterations, {} array size:",loop_count,dim);
+    println!("OpenCL Kernel [from Rust] {} iterations, {} array size",loop_count,dim);
    
     let pro_que = ProQue::builder()
         .src(OCL_SRC)
@@ -57,7 +57,7 @@ fn trivial_ocl(loop_count: u128, dim: usize) -> ocl::Result<()> {
 
 fn trivial_cuda(loop_count: u128, dim: usize) -> Result<(), DriverError>{
     println!("***************************************");
-    println!("CUDA Kernel {} iterations, {} array size:",loop_count,dim);
+    println!("CUDA Kernel [from Rust] {} iterations, {} array size",loop_count,dim);
     
     let ptx = compile_ptx(PTX_SRC).unwrap();
 
