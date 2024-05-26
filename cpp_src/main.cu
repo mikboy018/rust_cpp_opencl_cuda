@@ -42,7 +42,7 @@ void launchOpenCLKernel(uint loopCount, size_t dim){
     }
 
     // use device[1] because that's a GPU; device[0] is the CPU
-    cl::Device default_device=all_devices[1];
+    cl::Device default_device=all_devices[0];
     std::cout<< "Using device: "<<default_device.getInfo<CL_DEVICE_NAME>()<<"\n";
 
     // a context is like a "runtime link" to the device and platform;
@@ -59,31 +59,33 @@ void launchOpenCLKernel(uint loopCount, size_t dim){
         std::cout << "Error building: " << program.getBuildInfo<CL_PROGRAM_BUILD_LOG>(default_device) << std::endl;
         exit(1);
     }
-    
+    printf("making buffers\n");
     // create buffers on device (allocate space on GPU)
-    cl::Buffer buffer_A(context, CL_MEM_READ_WRITE, sizeof(int) * dim);
-
+    cl::Buffer buffer_A(context, CL_MEM_READ_WRITE, sizeof(float) * dim);
+    printf("clear array\n");
     // create things on here (CPU)
-    float A[dim];
-    for (int i=0; i<dim; i++) {
-        A[i] = 0;
+    float * A = (float*)malloc(sizeof(float)*dim);
+    for (size_t i=0; i<dim; i++) {
+        A[i] = 0.0f;
     }
+    printf("create queue\n");
     // create a queue (a queue of commands that the GPU will execute)
     cl::CommandQueue queue(context, default_device);
 
     // push write commands to queue
     queue.enqueueWriteBuffer(buffer_A, CL_TRUE, 0, sizeof(int)*dim, A);
-
+    printf("launch kernel\n");
     // RUN ZE KERNEL
     // https://stackoverflow.com/questions/23992369/what-should-i-use-instead-of-clkernelfunctor
     //cl::KernelFunctor simple_add(cl::Kernel(program, "add"), queue, cl::NullRange);
     cl::Kernel simple_add(program, "add");
     simple_add.setArg(0, buffer_A);
     simple_add.setArg(1, 12345.0f);
-    queue.enqueueNDRangeKernel(simple_add,cl::NullRange,cl::NullRange);
+    printf("enqueue\n");
+    queue.enqueueNDRangeKernel(simple_add,0,dim,512);
     queue.finish();
-
-    float h_A[dim];
+    printf("begin copy to host\n");
+    float * h_A = (float*)malloc(sizeof(float)*dim);
     // read result from GPU to here
     queue.enqueueReadBuffer(buffer_A, CL_TRUE, 0, sizeof(int)*dim, h_A);
     printf("The value at index [%lu] is now %f !\n",dim-1,h_A[dim-1]);
