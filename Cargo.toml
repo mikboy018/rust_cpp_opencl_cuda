@@ -1,0 +1,38 @@
+[package]
+name = "oclcudarc"
+version = "0.1.0"
+edition = "2021"
+
+[package.metadata.docs.rs]
+features = ["cuda-12020"]
+
+[features]
+default = ["std", "cublas", "cublaslt", "cudnn", "curand", "driver", "nccl", "nvrtc"]
+cuda-version-from-build-system = []
+cuda-11070 = []
+cuda-11080 = []
+cuda-12000 = []
+cuda-12010 = []
+cuda-12020 = []
+cuda-12030 = []
+
+dynamic-linking = []
+
+nvrtc = []
+driver = ["nvrtc"]
+cublas = ["driver"]
+cublaslt = ["driver"]
+cudnn = ["driver"]
+curand = ["driver"]
+nccl = ["driver"]
+
+std = []
+no-std = ["no-std-compat/std", "dep:spin"]
+
+[dependencies]
+ocl = "0.19"
+quanta = "0.12.3"
+cudarc = { version = "0.11.1", default-features = false, features = ["no-std", "std", "cuda-12000", "dynamic-linking", "driver", "cublas", "cublaslt", "curand", "f16"] }
+libloading = "0.8.3"
+spin = { version = "0.9.8", optional = true, features = ["rwlock"], default-features = false }
+no-std-compat = { version = "0.4.1", optional = true, features = [ "alloc" ] }
