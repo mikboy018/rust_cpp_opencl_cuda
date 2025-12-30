@@ -31,6 +31,7 @@ fn trivial_ocl(loop_count: u128, dim: usize) -> ocl::Result<()> {
         unsafe { kernel.enq()?; }  
         i += 1;
     }
+    pro_que.queue().finish()?;
     println!("\tEnd");
     let mut vec = vec![0.0f32; buffer.len()];
     buffer.read(&mut vec).enq()?;

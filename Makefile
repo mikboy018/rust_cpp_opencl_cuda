@@ -3,10 +3,10 @@
 all: both_rust ocl_rust cpp
 
 ocl_rust:
-	cd ocl_rust && cargo build --release
+	cd ocl_rust && cargo build --release --no-default-features --features opencl
 
 both_rust:
-	cd both_rust && cargo build --release
+	cd both_rust && cargo build --release --features cuda
 
 cpp:
 	nvcc -DCL_TARGET_OPENCL_VERSION=300 cpp_src/main.cu -o cuda_cpp -lOpenCL
