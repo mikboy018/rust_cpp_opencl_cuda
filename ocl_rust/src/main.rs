@@ -48,4 +48,6 @@ fn main(){
     let _ = trivial_ocl(1, dim);
     let _ = trivial_ocl(100, dim);
     let _ = trivial_ocl(1000, dim);
+    let _ = trivial_ocl(10000, dim);
+    let _ = trivial_ocl(100000, dim);
 }
